@@ -1,4 +1,5 @@
 name: Actualizacion Masiva CSV a JSON
+
 on:
   schedule:
     - cron: '0 */12 * * *' # Cada 12 horas
@@ -13,20 +14,19 @@ jobs:
       
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4 # Actualizado a v4
+        uses: actions/checkout@v4
 
       - name: Configurar Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.9'
+          python-version: '3.12'
 
       - name: Instalar dependencias
         run: pip install requests pandas openpyxl
 
       - name: Ejecutar Descarga y Conversion
-        run: python scraper.py
-        # Aumentamos el timeout por si el MEF demora en responder
-        timeout-minutes: 120 
+        run: python -u scraper.py # -u muestra los print() en tiempo real en los logs
+        timeout-minutes: 15 # Evita que quede colgado 2 horas si el servidor del MEF bloquea la IP
 
       - name: Guardar cambios en GitHub
         run: |
@@ -34,6 +34,6 @@ jobs:
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           # git add . añade todos los nuevos data_*.json creados
           git add data_*.json
-          # Si no hay cambios, el commit fallaría; el || true evita que el Action se marque como error
+          # Si no hay cambios, el commit fallaría; el || exit 0 evita que el Action se marque como error
           git commit -m "Sincronizacion automatica de datos MEF: $(date +'%Y-%m-%d %H:%M')" || exit 0
           git push
