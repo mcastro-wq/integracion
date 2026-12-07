@@ -85,21 +85,24 @@
     <script>
         let full_db = { detalle: [], f12b: [], situacion: [] };
 
+const BASE_URL = 'https://raw.githubusercontent.com/mcastro-wq/integracion/main/';
         async function cargarBaseDatos() {
             const list = document.getElementById('results-list');
-            list.innerHTML = '<div class="loading">Cargando datos...</div>';
+            list.innerHTML = '<div class="loading">Cargando datos actualizados del MEF...</div>';
             try {
                 const [d, s, f] = await Promise.all([
-                    Promise.all(Array.from({length: 27}, (_, i) => fetch(`data_detalle_parte_${i+1}.json`).then(r => r.json()))),
-                    Promise.all(Array.from({length: 10}, (_, i) => fetch(`data_situacion_parte_${i+1}.json`).then(r => r.json()))),
-                    fetch('data_f12b_parte_1.json').then(r => r.json())
+                    Promise.all(Array.from({length: 27}, (_, i) => fetch(`${BASE_URL}data_detalle_parte_${i+1}.json`).then(r => r.json()))),
+                    Promise.all(Array.from({length: 10}, (_, i) => fetch(`${BASE_URL}data_situacion_parte_${i+1}.json`).then(r => r.json()))),
+                    fetch(`${BASE_URL}data_f12b_parte_1.json`).then(r => r.json())
                 ]);
                 full_db.detalle = d.flat();
                 full_db.situacion = s.flat();
                 full_db.f12b = f;
-                //document.getElementById('sync-info').innerText = `✅ Datos actualizados`;
                 filtrarData();
-            } catch (e) { list.innerHTML = '<div class="loading" style="color:red">ERROR AL CARGAR JSON.</div>'; }
+            } catch (e) { 
+                console.error(e);
+                list.innerHTML = '<div class="loading" style="color:red">ERROR AL CARGAR JSON.</div>'; 
+            }
         }
 
         function toggle(cui) {
